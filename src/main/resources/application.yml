@@ -1,0 +1,57 @@
+server:
+  port: 8080   # porta do gateway
+
+spring:
+  application:
+    name: api-gateway
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/authbd
+    username: postgres
+    password: password
+    driver-class-name: org.postgresql.Driver
+
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: professor-service
+              uri: lb://professor-service
+              predicates:
+                - Path=/professores/**
+              filters:
+                - StripPrefix=1
+
+            - id: curso-service
+              uri: lb://curso-service
+              predicates:
+                - Path=/cursos/**
+              filters:
+                - StripPrefix=1
+
+            - id: biblioteca-service
+              uri: lb://biblioteca-service
+              predicates:
+                - Path=/biblioteca/**
+              filters:
+                - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+jwt:
+  # precisa ter pelo menos 32 caracteres por causa do HS256
+  secret: "minha-super-chave-secreta-bem-grande-123456"
+  # tempo de expiração em milissegundos (ex.: 1 dia)
+  expiration: 86400000
